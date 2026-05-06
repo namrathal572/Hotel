@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StaySphere — Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    :root {
+      --bg: #090B10;
+      --surface: rgba(30, 36, 48, 0.6);
+      --surface-solid: #1E2430;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #FFA03A;
+      --primary-dim: rgba(255, 160, 58, 0.15);
+      --primary-glow: rgba(255, 160, 58, 0.4);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --font: 'Outfit', sans-serif;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255, 160, 58, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.05), transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Animated background elements */
+    .bg-shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      animation: float 20s infinite ease-in-out alternate;
+    }
+    .shape-1 {
+      width: 400px; height: 400px;
+      background: rgba(255, 160, 58, 0.05);
+      top: -100px; left: -100px;
+    }
+    .shape-2 {
+      width: 500px; height: 500px;
+      background: rgba(56, 189, 248, 0.03);
+      bottom: -200px; right: -100px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(50px, 50px) scale(1.1); }
+    }
+
+    .brand {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 1px;
+      z-index: 10;
+    }
+    .brand-icon {
+      color: var(--primary);
+      font-size: 2rem;
+    }
+
+    /* Auth Container */
+    .auth-container {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(18, 24, 38, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+      position: relative;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .auth-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: rgba(0,0,0,0.3);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 30px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tab-btn.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* Forms */
+    .form-section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .form-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+    .field-input {
+      width: 100%;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px 14px 44px;
+      border-radius: 16px;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .field-input:focus {
+      border-color: var(--primary);
+      background: rgba(30, 36, 48, 0.8);
+      box-shadow: 0 0 0 4px var(--primary-dim);
+    }
+    .field-input::placeholder {
+      color: rgba(148, 163, 184, 0.5);
+    }
+
+    .forgot-link {
+      display: block;
+      text-align: right;
+      color: var(--primary);
+      font-size: 0.85rem;
+      text-decoration: none;
+      margin-bottom: 24px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #FF6B00 100%);
+      color: #000;
+      border: none;
+      padding: 16px;
+      border-radius: 16px;
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 25px var(--primary-glow);
+      position: relative;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px var(--primary-glow);
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .auth-footer span {
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .demo-creds {
+      background: rgba(255, 160, 58, 0.05);
+      border: 1px solid var(--primary-dim);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .demo-creds strong {
+      color: var(--primary);
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    /* Toast */
+    .toast-tray {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .toast.show { transform: translateX(0); }
+    .toast i { color: var(--primary); font-size: 1.2rem; }
+
+    /* Button Loading state */
+    .btn-loading {
+      color: transparent !important;
+      pointer-events: none;
+    }
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="brand">
+    <i class="ph-fill ph-buildings brand-icon"></i>
+    STAYSPHERE
+  </div>
+
+  <div class="auth-container">
+    
+    <div class="auth-header">
+      <h1 class="auth-title" id="form-title">Welcome Back</h1>
+      <p class="auth-subtitle" id="form-subtitle">Enter your details to access your portal.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('guest', this)">Guest Portal</button>
+      <button class="tab-btn" onclick="switchTab('admin', this)">Staff Portal</button>
+      <button class="tab-btn" id="tab-btn-register" onclick="switchTab('register', this)">Register</button>
+    </div>
+
+    <!-- GUEST LOGIN -->
+    <div class="form-section active" id="sec-guest">
+      <div class="field-group">
+        <label class="field-label">Email Address</label>
+        <div class="input-wrapper">
+          <i class="ph ph-envelope-simple input-icon"></i>
+          <input type="email" id="g-email" class="field-input" placeholder="guest@example.com">
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom: 10px;">
+        <label class="field-label">Password</label>
+        <div class="input-wrapper">
+          <i class="ph ph-lock-key input-icon"></i>
+          <input type="password" id="g-pass" class="field-input" placeholder="••••••••">
+        </div>
+      </div>
+      <a class="forgot-link" onclick="showToast('Password reset link sent!')">Forgot Password?</a>
+      
+      <button class="btn-submit" onclick="handleLogin('guest', this)">Sign In</button>
+      
+      <div class="auth-footer">
+        New to StaySphere? <span onclick="switchTab('register', document.getElementById('tab-btn-register'))">Create an account</span>
+      </div>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div class="form-section" id="sec-admin">
+      <div class="demo-creds">
+        Admin Access: <strong>admin@luxstay.com</strong> / <strong>admin123</strong>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Staff Email</label>
+        <div class="input-wrapper">
+          <i class="ph ph-user-circle input-icon"></i>
+          <input type="email" id="a-email" class="field-input" placeholder="admin@luxstay.com">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Secure Password</label>
+        <div class="input-wrapper">
+          <i class="ph ph-shield-check input-icon"></i>
+          <input type="password" id="a-pass" class="field-input" placeholder="••••••••">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="handleLogin('admin', this)" style="margin-top: 24px;">Access Dashboard</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form-section" id="sec-register">
+      <div class="field-group">
+        <label class="field-label">Full Name</label>
+        <div class="input-wrapper">
+          <i class="ph ph-user input-icon"></i>
+          <input type="text" id="r-name" class="field-input" placeholder="John Doe">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Email Address</label>
+        <div class="input-wrapper">
+          <i class="ph ph-envelope-simple input-icon"></i>
+          <input type="email" id="r-email" class="field-input" placeholder="john@example.com">
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom: 30px;">
+        <label class="field-label">Create Password</label>
+        <div class="input-wrapper">
+          <i class="ph ph-lock-key input-icon"></i>
+          <input type="password" id="r-pass" class="field-input" placeholder="Min. 8 characters">
+        </div>
+      </div>
+      
+      <button class="btn-submit" onclick="handleRegister(this)">Create Account</button>
+    </div>
+
+  </div>
+
+  <div class="toast-tray" id="toast-tray"></div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      
+      document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`sec-${tab}`).classList.add('active');
+
+      const title = document.getElementById('form-title');
+      const subtitle = document.getElementById('form-subtitle');
+      
+      if(tab === 'guest') {
+        title.textContent = 'Welcome Back';
+        subtitle.textContent = 'Enter your details to access your portal.';
+      } else if(tab === 'admin') {
+        title.textContent = 'Staff Portal';
+        subtitle.textContent = 'Secure gateway for authorized personnel.';
+      } else {
+        title.textContent = 'Join StaySphere';
+        subtitle.textContent = 'Create your exclusive guest account.';
+      }
+    }
+
+    function showToast(msg) {
+      const tray = document.getElementById('toast-tray');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<i class="ph-fill ph-info"></i> ${msg}`;
+      tray.appendChild(t);
+      requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+      setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+    }
+
+    async function handleLogin(type, btn) {
+      const prefix = type === 'guest' ? 'g' : 'a';
+      const email = document.getElementById(`${prefix}-email`).value.trim();
+      const pass = document.getElementById(`${prefix}-pass`).value.trim();
+      
+      if (!email || !pass) {
+        showToast('Please enter both email and password.');
+        return;
+      }
+
+      btn.classList.add('btn-loading');
+
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: pass })
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          showToast('Authentication successful!');
+          localStorage.setItem('user', JSON.stringify(data.user));
+          
+          if(type === 'admin') {
+            if(data.user.role === 'admin' || data.user.role === 'staff') {
+               setTimeout(() => window.location.href = '/admin-dashboard.html', 1000);
+            } else {
+               showToast('Access Denied: Not an admin account.');
+               btn.classList.remove('btn-loading');
+            }
+          } else {
+             setTimeout(() => window.location.href = '/customer.html', 1000);
+          }
+        } else {
+          showToast(data.message || 'Invalid credentials.');
+          btn.classList.remove('btn-loading');
+        }
+      } catch (err) {
+        // Fallback for demo admin account if server is down or strict check fails
+        if(type === 'admin' && email === 'admin@luxstay.com' && pass === 'admin123') {
+          showToast('Demo Access Granted!');
+          localStorage.setItem('user', JSON.stringify({ name: 'Admin', email, role: 'admin' }));
+          setTimeout(() => window.location.href = '/admin-dashboard.html', 1000);
+        } else {
+          showToast('Failed to connect to the server.');
+          btn.classList.remove('btn-loading');
+        }
+      }
+    }
+
+    async function handleRegister(btn) {
+      const name = document.getElementById('r-name').value.trim();
+      const email = document.getElementById('r-email').value.trim();
+      const pass = document.getElementById('r-pass').value.trim();
+      
+      if (!name || !email || !pass) {
+        showToast('Please fill out all fields.');
+        return;
+      }
+
+      btn.classList.add('btn-loading');
+
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password: pass })
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          showToast('Account created! Please sign in.');
+          setTimeout(() => {
+            document.getElementById('g-email').value = email;
+            switchTab('guest', document.querySelectorAll('.tab-btn')[0]);
+            btn.classList.remove('btn-loading');
+          }, 1500);
+        } else {
+          showToast(data.message || 'Registration failed.');
+          btn.classList.remove('btn-loading');
+        }
+      } catch (err) {
+        showToast('Failed to connect to the server.');
+        btn.classList.remove('btn-loading');
+      }
+    }
+  </script>
+</body>
+</html>
